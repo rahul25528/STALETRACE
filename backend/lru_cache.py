@@ -1,4 +1,5 @@
 from copy import deepcopy
+from threading import Lock
 
 
 class Node:
@@ -24,6 +25,9 @@ class LRUCache:
         self.misses = 0
         self.evictions = 0
 
+        # Thread synchronization
+        self._lock = Lock()
+
         # Dummy nodes
         self.head = Node()
         self.tail = Node()
@@ -46,84 +50,94 @@ class LRUCache:
 
     def get(self, key):
 
-        if key not in self.storage:
-            self.misses += 1
-            return None
+        with self._lock:
 
-        self.hits += 1
+            if key not in self.storage:
+                self.misses += 1
+                return None
 
-        node = self.storage[key]
-
-        self._remove(node)
-        self._add_to_front(node)
-
-        return deepcopy(node.value)
-
-    def put(self, key, value):
-
-        # Update existing key
-        if key in self.storage:
+            self.hits += 1
 
             node = self.storage[key]
-            node.value = deepcopy(value)
 
             self._remove(node)
             self._add_to_front(node)
 
-            return
+            return deepcopy(node.value)
 
-        # Insert new key
-        node = Node(key, deepcopy(value))
+    def put(self, key, value):
 
-        self.storage[key] = node
-        self._add_to_front(node)
+        with self._lock:
 
-        # Remove least recently used item
-        if len(self.storage) > self.capacity:
+            if key in self.storage:
 
-            lru_node = self.tail.prev
+                node = self.storage[key]
+                node.value = deepcopy(value)
 
-            self._remove(lru_node)
-            del self.storage[lru_node.key]
+                self._remove(node)
+                self._add_to_front(node)
 
-            self.evictions += 1
+                return
+
+            node = Node(key, deepcopy(value))
+
+            self.storage[key] = node
+            self._add_to_front(node)
+
+            if len(self.storage) > self.capacity:
+
+                lru_node = self.tail.prev
+
+                self._remove(lru_node)
+                del self.storage[lru_node.key]
+
+                self.evictions += 1
 
     def delete(self, key):
 
-        if key in self.storage:
+        with self._lock:
 
-            node = self.storage.pop(key)
-            self._remove(node)
+            if key in self.storage:
+
+                node = self.storage.pop(key)
+                self._remove(node)
 
     def clear(self):
 
-        self.storage.clear()
+        with self._lock:
 
-        self.head.next = self.tail
-        self.tail.prev = self.head
+            self.storage.clear()
+
+            self.head.next = self.tail
+            self.tail.prev = self.head
 
     def get_keys(self):
 
-        keys = []
-        current = self.head.next
+        with self._lock:
 
-        while current is not self.tail:
-            keys.append(current.key)
-            current = current.next
+            keys = []
+            current = self.head.next
 
-        return keys
+            while current is not self.tail:
+
+                keys.append(current.key)
+                current = current.next
+
+            return keys
 
     def get_stats(self):
 
-        total = self.hits + self.misses
+        with self._lock:
 
-        return {
-            "hits": self.hits,
-            "misses": self.misses,
-            "evictions": self.evictions,
-            "size": len(self.storage),
-            "capacity": self.capacity,
-            "hit_rate": round(
-                self.hits / total * 100, 2
-            ) if total else 0
-        }
+            total = self.hits + self.misses
+
+            return {
+                "hits": self.hits,
+                "misses": self.misses,
+                "evictions": self.evictions,
+                "size": len(self.storage),
+                "capacity": self.capacity,
+                "hit_rate": round(
+                    self.hits / total * 100, 2
+                ) if total else 0
+            }

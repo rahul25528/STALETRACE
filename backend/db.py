@@ -37,6 +37,38 @@ def get_product(product_id):
 
             return product
 
+def update_product_price(product_id, new_price):
+
+    with get_connection() as connection:
+
+        with connection.cursor() as cursor:
+
+            query = """
+                UPDATE products
+                SET price = %s,
+                    version = version + 1
+                WHERE product_id = %s
+            """
+
+            try:
+
+                cursor.execute(
+                    query,
+                    (new_price, product_id)
+                )
+
+                updated = cursor.rowcount > 0
+
+                connection.commit()
+
+                return updated
+
+            except Exception:
+
+                connection.rollback()
+
+                raise
+
 
 if __name__ == "__main__":
     product = get_product(1)
