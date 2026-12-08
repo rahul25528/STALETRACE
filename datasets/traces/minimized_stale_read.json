@@ -1,0 +1,148 @@
+{
+    "schema_version": 1,
+    "initial_state": {
+        "products": [
+            {
+                "product_id": 1,
+                "product_name": "Smartphone",
+                "price": "50000.00",
+                "stock_quantity": 100,
+                "version": 91
+            }
+        ],
+        "cache_capacity": 2,
+        "cache_entries": []
+    },
+    "events": [
+        {
+            "sequence": 1,
+            "timestamp_ns": 1796722244787693200,
+            "request_id": "A",
+            "operation": "REQUEST_START",
+            "product_id": 1,
+            "payload": {
+                "action": "FETCH"
+            }
+        },
+        {
+            "sequence": 3,
+            "timestamp_ns": 1796722244833683500,
+            "request_id": "A",
+            "operation": "DB_READ",
+            "product_id": 1,
+            "payload": {
+                "product": {
+                    "product_id": 1,
+                    "product_name": "Smartphone",
+                    "price": "50000.00",
+                    "stock_quantity": 100,
+                    "version": 91
+                }
+            }
+        },
+        {
+            "sequence": 4,
+            "timestamp_ns": 1796722244836812300,
+            "request_id": "B",
+            "operation": "REQUEST_START",
+            "product_id": 1,
+            "payload": {
+                "action": "UPDATE_PRICE",
+                "new_price": "40000.00"
+            }
+        },
+        {
+            "sequence": 5,
+            "timestamp_ns": 1796722244943750300,
+            "request_id": "B",
+            "operation": "DB_UPDATE",
+            "product_id": 1,
+            "payload": {
+                "new_price": "40000.00",
+                "product": {
+                    "product_id": 1,
+                    "product_name": "Smartphone",
+                    "price": "40000.00",
+                    "stock_quantity": 100,
+                    "version": 92
+                }
+            }
+        },
+        {
+            "sequence": 8,
+            "timestamp_ns": 1796722244945860400,
+            "request_id": "A",
+            "operation": "CACHE_WRITE",
+            "product_id": 1,
+            "payload": {
+                "product": {
+                    "product_id": 1,
+                    "product_name": "Smartphone",
+                    "price": "50000.00",
+                    "stock_quantity": 100,
+                    "version": 91
+                }
+            }
+        },
+        {
+            "sequence": 10,
+            "timestamp_ns": 1796722244947649600,
+            "request_id": "C",
+            "operation": "REQUEST_START",
+            "product_id": 1,
+            "payload": {
+                "action": "FETCH"
+            }
+        },
+        {
+            "sequence": 11,
+            "timestamp_ns": 1796722244948195700,
+            "request_id": "C",
+            "operation": "CACHE_HIT",
+            "product_id": 1,
+            "payload": {
+                "product": {
+                    "product_id": 1,
+                    "product_name": "Smartphone",
+                    "price": "50000.00",
+                    "stock_quantity": 100,
+                    "version": 91
+                }
+            }
+        },
+        {
+            "sequence": 12,
+            "timestamp_ns": 1796722244948381900,
+            "request_id": "C",
+            "operation": "REQUEST_END",
+            "product_id": 1,
+            "payload": {
+                "product": {
+                    "product_id": 1,
+                    "product_name": "Smartphone",
+                    "price": "50000.00",
+                    "stock_quantity": 100,
+                    "version": 91
+                }
+            }
+        }
+    ],
+    "bug_report": {
+        "bug_type": "STALE_READ",
+        "status": "DETECTED",
+        "product_id": 1,
+        "product_name": "Smartphone",
+        "observed": {
+            "price": "50000.00",
+            "version": 91
+        },
+        "expected": {
+            "price": "40000.00",
+            "version": 92
+        },
+        "version_lag": 1,
+        "price_difference": "10000.00",
+        "consistency_rule": "Read must reflect the latest committed version before the request begins",
+        "message": "Product 1 returned version 91 instead of version 92"
+    }
+}

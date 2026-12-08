@@ -24,3 +24,5 @@ htmlcov/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+/datasets/traces/minimized_stale_read_report.json

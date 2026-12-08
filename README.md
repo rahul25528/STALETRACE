@@ -1,4 +1,3 @@
-
 # STALETRACE
 
 **Cache Consistency Bug Detection, Deterministic Replay and Regression Testing Engine**
@@ -800,3 +799,44 @@ Rahul S.
 ## Project Status
 
 Under active development.
+
+
+
+## Delta Debugging and Trace Minimization
+
+STALETRACE implements a DDMin-based execution trace minimization engine that automatically removes unnecessary operations while preserving the original cache consistency failure.
+
+### Features
+
+- Automated failure-preserving trace reduction
+- PASS, FAIL, and UNRESOLVED outcome classification
+- One-minimality verification
+- Deterministic failure reproduction
+- Structured JSON minimization reports
+- Original trace preservation
+
+### Initial Experimental Results
+
+| Metric                     |     Result |
+| -------------------------- | ---------: |
+| Original execution events  |         14 |
+| Minimized execution events |          8 |
+| Trace reduction            |     42.86% |
+| File size reduction        |     39.09% |
+| Sample minimization time   |  14.924 ms |
+| Failure preservation       | Successful |
+| Automated tests passed     |      80/80 |
+
+### Run the Trace Minimizer
+
+```bash
+python -m backend.minimizer
+```
+
+### Run Automated Tests
+
+```bash
+python -m pytest tests -q
+```
+
+The minimized execution trace preserves the original stale-read failure and serves as input for automatic regression test generation.
