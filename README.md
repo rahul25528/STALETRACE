@@ -840,3 +840,70 @@ python -m pytest tests -q
 ```
 
 The minimized execution trace preserves the original stale-read failure and serves as input for automatic regression test generation.
+
+
+## Automatic Regression Test Generation
+
+STALETRACE automatically converts minimized cache consistency failure traces into executable Pytest regression tests.
+
+### Capabilities
+
+- Deterministic Python test generation
+- Automatic stale-read failure verification
+- Generation-based cache consistency correction
+- Buggy and corrected implementation comparison
+- SHA-256 source integrity verification
+- Isolated regression test execution
+
+### Verified Results
+
+| Metric                     | Result                   |
+| -------------------------- | ------------------------ |
+| Original execution events  | 14                       |
+| Minimized execution events | 8                        |
+| Trace reduction            | 42.86%                   |
+| Generated Python code      | 129 lines                |
+| Buggy implementation       | Test failed as expected  |
+| Corrected implementation   | Test passed              |
+| Generated test integrity   | Identical SHA-256 hashes |
+| Automated tests            | 110/110 passed           |
+
+### Generate a Regression Test
+
+```bash
+python -m backend.test_generator
+```
+
+### REST API
+
+Start the local Flask server:
+
+```bash
+python -m backend.app
+```
+
+Server address: http://127.0.0.1:5050
+
+| Method | Endpoint                  |
+| ------ | ------------------------- |
+| GET    | /api/health               |
+| GET    | /api/traces               |
+| GET    | /api/traces/original      |
+| GET    | /api/traces/minimized     |
+| POST   | /api/replay/original      |
+| POST   | /api/replay/minimized     |
+| POST   | /api/minimize             |
+| POST   | /api/generate-test        |
+| GET    | /api/generated-test       |
+| POST   | /api/run-regression/buggy |
+| POST   | /api/run-regression/fixed |
+
+### Run the Automated Test Suite
+
+```bash
+python -m pytest tests -q
+```
+
+The regular automated test suite verifies both expected regression failure and successful correction. The separately generated regression test intentionally fails when executed against the buggy implementation.
+
+The current MVP supports a controlled cache consistency failure scenario and is intended for trusted local development.
