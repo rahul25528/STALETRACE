@@ -6,6 +6,8 @@ from decimal import Decimal
 
 from backend.db import get_product
 from backend.detector import StaleDataDetector
+from backend.event import EventType
+from backend.recorder import EventRecorder
 
 from backend.product_service import (
     fetch_product,
@@ -14,7 +16,7 @@ from backend.product_service import (
 )
 
 
-def run_simulation():
+def run_recorded_simulation():
 
     product_id = 1
     new_price = Decimal("40000.00")
@@ -26,10 +28,25 @@ def run_simulation():
     if original is None:
         raise RuntimeError("Sample product not found")
 
-    reader_has_read = Event()
-    writer_has_finished = Event()
+    # Capture initial state
+    initial_state = {
+        "products": [
+            {
+                **original,
+                "price": str(original["price"])
+            }
+        ],
+        "cache_capacity": product_cache.capacity,
+        "cache_entries": []
+    }
+
+    # Create independent recorder for this simulation
+    recorder = EventRecorder()
 
     detector = StaleDataDetector()
+
+    reader_has_read = Event()
+    writer_has_finished = Event()
 
     print("\nINITIAL DATABASE STATE:")
     print(original)
@@ -52,7 +69,9 @@ def run_simulation():
 
         product = fetch_product(
             product_id,
-            after_db_read=pause_reader
+            after_db_read=pause_reader,
+            recorder=recorder,
+            request_id="A"
         )
 
         print("[A] Product returned:", product)
@@ -66,7 +85,14 @@ def run_simulation():
 
         print("\n[B] Administrator updates price")
 
-        if not update_price(product_id, new_price):
+        updated = update_price(
+            product_id,
+            new_price,
+            recorder=recorder,
+            request_id="B"
+        )
+
+        if not updated:
             raise RuntimeError("Product update failed")
 
         print("[B] Database update completed")
@@ -84,11 +110,26 @@ def run_simulation():
             reader.result()
             writer.result()
 
+        # Customer C begins after A and B finish
         print("\n[C] Another customer requests product")
 
-        customer_result = fetch_product(product_id)
+        customer_result = fetch_product(
+            product_id,
+            recorder=recorder,
+            request_id="C"
+        )
 
         database_result = get_product(product_id)
+
+        recorder.record(
+            request_id="DETECTOR",
+            operation=EventType.DB_READ,
+            product_id=product_id,
+            payload={
+                "role": "reference",
+                "product": database_result
+            }
+        )
 
         print("\nCUSTOMER RECEIVED:")
         print(customer_result)
@@ -99,7 +140,6 @@ def run_simulation():
         print("\nCACHE STATISTICS:")
         print(product_cache.get_stats())
 
-        # Automatic stale-data detection
         report = detector.detect(
             observed=customer_result,
             expected=database_result
@@ -107,27 +147,74 @@ def run_simulation():
 
         if report is not None:
 
+            recorder.record(
+                request_id="DETECTOR",
+                operation=EventType.STALE_READ,
+                product_id=product_id,
+                payload={"report": report}
+            )
+
             print("\nSTALE-DATA BUG DETECTED!")
 
             print("\nSTRUCTURED BUG REPORT:")
-
             print(json.dumps(report, indent=4))
 
         else:
 
             print("\nNO STALE-DATA BUG FOUND")
 
-        # Return report for future automated testing
-        return report
+        # Construct the complete execution trace
+        trace = {
+            "schema_version": 1,
+            "initial_state": initial_state,
+            "events": recorder.to_list(),
+            "bug_report": report
+        }
+
+        return trace
 
     finally:
 
         print("\nRestoring original product price")
 
-        if not update_price(product_id, original["price"]):
+        if not update_price(
+            product_id,
+            original["price"]
+        ):
+
             raise RuntimeError("Product restoration failed")
+
+
+def run_simulation():
+
+    # Preserve compatibility with Day 2 tests
+    trace = run_recorded_simulation()
+
+    return trace["bug_report"]
 
 
 if __name__ == "__main__":
 
-    run_simulation()
+    trace = run_recorded_simulation()
+
+    print("\nCAPTURED INITIAL STATE:")
+
+    print(
+        json.dumps(
+            trace["initial_state"],
+            indent=4
+        )
+    )
+
+    print("\nRECORDED EXECUTION TRACE:")
+
+    for event in trace["events"]:
+
+        print(
+            f"{event['sequence']:02d} | "
+            f"{event['request_id']:10s} | "
+            f"{event['operation']:18s} | "
+            f"Product {event['product_id']}"
+        )
+
+    print("\nTotal events:", len(trace["events"]))

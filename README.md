@@ -6,6 +6,332 @@
 ![Python](https://img.shields.io/badge/Python-3.14-blue)
 ![MySQL](https://img.shields.io/badge/MySQL-8.4-orange)
 ![Docker](https://img.shields.io/badge/Docker-Enabled-blue)
+![Tests](<https://img.shields.io/badge/Tests-54%20Passed-brightgreen>)
+![Status](<https://img.shields.io/badge/Status-In%20Development-yellow>)
+
+## Overview
+
+STALETRACE is a developer-focused debugging engine designed to detect, reproduce, minimize and prevent cache consistency failures in simulated distributed application workflows.
+
+It combines controlled concurrency, custom caching algorithms, version-based consistency checking, execution tracing and deterministic replay.
+
+## Problem Statement
+
+Modern applications use caching to improve performance and reduce database load. However, concurrent operations can introduce cache consistency failures in which outdated information is returned after a database update.
+
+Such failures are difficult to reproduce because they depend on execution ordering.
+
+STALETRACE captures these operations and reconstructs the failure in a deterministic execution environment.
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    A[Concurrent Application Requests] --> B[Product Service]
+    B --> C[Thread-Safe LRU Cache]
+    B --> D[MySQL Database]
+    B --> E[Event Recorder]
+    C --> F[Consistency Detector]
+    D --> F
+    F --> G[Structured Bug Report]
+    E --> H[JSON Trace Store]
+    G --> H
+    H --> I[Deterministic Replay Engine]
+    I --> J[Reconstructed Database and Cache]
+    J --> K[Independent Consistency Evaluation]
+    K -.-> L[Delta Debugging - Planned]
+    L -.-> M[Regression Test Generator - Planned]
+    M -.-> N[Visualization Dashboard - Planned]
+```
+
+## Implemented Features
+
+### Cache and Database Infrastructure
+
+- Custom HashMap-based cache.
+- Custom LRU cache using HashMap and Doubly Linked List.
+- Thread-safe cache operations.
+- Cache hit, miss and eviction metrics.
+- Docker-based MySQL infrastructure.
+- Parameterized SQL queries.
+- Atomic database version increments.
+- Transaction commit and rollback.
+- Cache invalidation.
+
+### Bug Detection
+
+- Controlled concurrent request simulation.
+- Deterministic scheduling using threading events.
+- Stale cache population race condition reproduction.
+- Version-based stale-read detection.
+- Structured JSON bug reports.
+- Automatic sample-data restoration.
+
+### Execution Tracing
+
+- Structured event model.
+- Thread-safe event recorder.
+- Sequential event identifiers.
+- Nanosecond timestamps.
+- Request-level event correlation.
+- Automatic database and cache operation instrumentation.
+- Initial-state capture.
+- JSON trace persistence.
+- Trace schema validation.
+- Atomic file replacement.
+
+### Deterministic Replay
+
+- Independent in-memory database reconstruction.
+- Fresh LRU cache for each replay.
+- Request-local state reconstruction.
+- Ordered operation execution.
+- Independent consistency evaluation.
+- Repeated deterministic failure reproduction.
+- Operation dependency validation.
+- Counterfactual event-removal testing.
+
+## Demonstrated Failure
+
+A customer reads the original product record before an administrator updates the database.
+
+The administrator completes the update and cache invalidation.
+
+The original customer request subsequently inserts its outdated product record into the cache.
+
+A later customer receives the stale cached value.
+
+STALETRACE detects, records and independently reproduces this consistency violation.
+
+## Verified Results
+
+| Metric           | Original Execution |     Replay |
+| ---------------- | -----------------: | ---------: |
+| Observed Price   |         INR 50,000 | INR 50,000 |
+| Expected Price   |         INR 40,000 | INR 40,000 |
+| Observed Version |                 91 |         91 |
+| Expected Version |                 92 |         92 |
+| Version Lag      |                  1 |          1 |
+| Price Difference |         INR 10,000 | INR 10,000 |
+| Cache Hit Rate   |                50% |        50% |
+
+- Recorded events: 14
+- Trace schema version: 1
+- Example trace size: 7,306 bytes
+- Bug type: STALE_READ
+- Replay status: BUG_REPRODUCED
+- Original and replayed bug reports match exactly.
+
+These results represent a verified demonstration trace.
+
+## Technology Stack
+
+| Component            | Technology                       |
+| -------------------- | -------------------------------- |
+| Programming Language | Python                           |
+| Database             | MySQL 8.4                        |
+| Containerization     | Docker, Docker Compose           |
+| Concurrency          | Threading, ThreadPoolExecutor    |
+| Testing              | Pytest                           |
+| Data Structures      | HashMap, Doubly Linked List      |
+| Algorithms           | LRU Cache                        |
+| Trace Storage        | JSON                             |
+| Replay               | In-memory state reconstruction   |
+| Backend API          | Flask — Planned                 |
+| Frontend             | HTML, CSS, JavaScript — Planned |
+| Failure Minimization | Delta Debugging — Planned       |
+
+## Project Structure
+
+```text
+STALETRACE/
+├── backend/
+│   ├── __init__.py
+│   ├── db.py
+│   ├── cache.py
+│   ├── lru_cache.py
+│   ├── product_service.py
+│   ├── update_demo.py
+│   ├── race_simulator.py
+│   ├── detector.py
+│   ├── event.py
+│   ├── recorder.py
+│   ├── trace_store.py
+│   └── replay_engine.py
+├── database/
+│   └── init.sql
+├── datasets/
+│   └── traces/
+│       └── stale_read.json
+├── tests/
+│   ├── test_cache.py
+│   ├── test_lru_cache.py
+│   ├── test_concurrency.py
+│   ├── test_detector.py
+│   ├── test_integration.py
+│   ├── test_recorder.py
+│   ├── test_trace_capture.py
+│   ├── test_trace_store.py
+│   └── test_replay.py
+├── docs/
+│   ├── day-01.md
+│   ├── day-02.md
+│   └── day-03.md
+├── benchmarks/
+├── frontend/
+├── generated_tests/
+├── .env.example
+├── .gitignore
+├── docker-compose.yml
+├── requirements.txt
+└── README.md
+```
+
+## Installation and Setup
+
+### Clone Repository
+
+```powershell
+git clone https://github.com/rahul25528/STALETRACE.git
+cd STALETRACE
+```
+
+### Configure Environment
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Replace example passwords with local development credentials.
+
+### Start Database
+
+```powershell
+docker compose up -d
+```
+
+### Create Python Environment
+
+```powershell
+python -m venv .venv
+```
+
+### Install Dependencies
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+## Usage
+
+### Verify Database Connectivity
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.db
+```
+
+### Run LRU Cache Demonstration
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.product_service
+```
+
+### Run Cache Invalidation Demonstration
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.update_demo
+```
+
+### Reproduce and Detect a Race Condition
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.race_simulator
+```
+
+### Capture and Save an Execution Trace
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.trace_store
+```
+
+The command creates or replaces datasets/traces/stale_read.json.
+
+### Execute Deterministic Replay
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.replay_engine
+```
+
+The replay engine reconstructs application state from the saved trace without connecting to live MySQL.
+
+### Execute Replay Tests
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_replay.py -v
+```
+
+### Execute All Automated Tests
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests -v
+```
+
+MySQL must be running for the full integration test suite. Use the isolated development database because capture operations modify sample product data before restoring the original price.
+
+## Automated Testing Results
+
+| Test Suite     | Passed |
+| -------------- | -----: |
+| Basic Cache    |      7 |
+| LRU Cache      |     11 |
+| Concurrency    |      2 |
+| Detector       |      6 |
+| Integration    |      5 |
+| Event Recorder |      7 |
+| Trace Capture  |      1 |
+| Trace Storage  |      7 |
+| Replay Engine  |      8 |
+| Total          |     54 |
+
+All 54 automated tests passed in the recorded development run.
+
+## Development Roadmap
+
+- [X] Day 1 — Project foundation, database and custom LRU cache
+- [X] Day 2 — Race condition simulation and stale-data detection
+- [X] Day 3 — Event recording and deterministic replay
+- [ ] Day 4 — Delta Debugging and event minimization
+- [ ] Day 5 — Automatic regression test generation and REST APIs
+- [ ] Day 6 — Frontend visualization dashboard
+- [ ] Day 7 — Benchmarking, deployment and final documentation
+
+## Current Limitations
+
+The current implementation uses controlled concurrent requests within a single Python process.
+
+Replay reconstructs supported application operations rather than arbitrary machine instructions or production-system execution.
+
+The initial cache must be empty. The existing replay model supports product-fetch and price-update workflows.
+
+The cache consistency weakness is intentionally preserved for debugging and testing purposes.
+
+Automatic failure minimization and regression test generation remain planned features.
+
+## Author
+
+Rahul S.
+
+## Project Status
+
+Under active developmen
+
+# STALETRACE
+
+**Cache Consistency Bug Detection, Deterministic Replay and Regression Testing Engine**
+
+![Python](https://img.shields.io/badge/Python-3.14-blue)
+![MySQL](https://img.shields.io/badge/MySQL-8.4-orange)
+![Docker](https://img.shields.io/badge/Docker-Enabled-blue)
 ![Tests](<https://img.shields.io/badge/Tests-31%20Passed-brightgreen>)
 ![Status](<https://img.shields.io/badge/Status-In%20Development-yellow>)
 
