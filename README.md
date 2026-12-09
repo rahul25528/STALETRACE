@@ -800,8 +800,6 @@ Rahul S.
 
 Under active development.
 
-
-
 ## Delta Debugging and Trace Minimization
 
 STALETRACE implements a DDMin-based execution trace minimization engine that automatically removes unnecessary operations while preserving the original cache consistency failure.
@@ -840,7 +838,6 @@ python -m pytest tests -q
 ```
 
 The minimized execution trace preserves the original stale-read failure and serves as input for automatic regression test generation.
-
 
 ## Automatic Regression Test Generation
 
@@ -907,3 +904,73 @@ python -m pytest tests -q
 The regular automated test suite verifies both expected regression failure and successful correction. The separately generated regression test intentionally fails when executed against the buggy implementation.
 
 The current MVP supports a controlled cache consistency failure scenario and is intended for trusted local development.
+
+
+## Interactive Debugging Dashboard
+
+STALETRACE provides a developer-facing web interface built using HTML, CSS and vanilla JavaScript, integrated with Flask REST APIs.
+
+### Dashboard Features
+
+- Live backend health monitoring
+- Execution trace visualization
+- Expandable JSON event payloads
+- Deterministic failure replay
+- Stale-read consistency reports
+- Interactive Delta Debugging
+- Side-by-side trace comparison
+- Automatically generated Python regression tests
+- Python source viewer and export controls
+- Buggy versus corrected service verification
+- SHA-256 test integrity verification
+- Pytest execution logs
+- Responsive dark-themed interface
+
+### Launch the Dashboard
+
+From the project root, execute:
+
+```bash
+python -m backend.app
+```
+
+Open http://127.0.0.1:5050 in your browser.
+
+### Debugging Workflow
+
+1. Inspect the original execution trace.
+2. Replay the recorded failure.
+3. Examine the consistency violation.
+4. Execute Delta Debugging.
+5. Compare original and minimized execution traces.
+6. Generate an executable regression test.
+7. Run the test against buggy and corrected implementations.
+8. Verify identical SHA-256 hashes and expected test outcomes.
+
+### Verified Results
+
+| Metric                | Result            |
+| --------------------- | ----------------- |
+| Execution events      | 14 reduced to 8   |
+| Trace reduction       | 42.86%            |
+| Failure preservation  | Verified          |
+| One-minimality        | Verified          |
+| Generated Python code | 129 lines         |
+| Buggy service         | FAILED (expected) |
+| Corrected service     | PASSED            |
+| Automated tests       | 115/115 passed    |
+
+### Validate the Frontend
+
+```bash
+node --check frontend/app.js
+python -m pytest tests/test_frontend.py -v
+```
+
+### Run All Automated Tests
+
+```bash
+python -m pytest tests -q
+```
+
+The current MVP demonstrates cache consistency debugging through a controlled concurrent execution scenario, deterministic replay and automated regression verification.

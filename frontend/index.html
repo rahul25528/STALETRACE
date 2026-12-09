@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="STALETRACE Cache Consistency Debugger">
+
+    <title>STALETRACE | Developer Dashboard</title>
+
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">ST</div>
+            <div>
+                <h2>STALETRACE</h2>
+                <p>Consistency Debugger</p>
+            </div>
+        </div>
+
+        <p class="nav-label">WORKSPACE</p>
+
+        <nav>
+            <a href="#overview" class="nav-item active">
+                Overview    
+            </a>
+
+            <a href="#execution-timeline" class="nav-item">
+                Execution Timeline
+            </a>
+
+            <a href="#bug-report" class="nav-item">
+                Bug Report
+            </a>
+
+            <a href="#trace-minimization" class="nav-item">
+                Trace Minimization
+            </a>
+
+            <a href="#regression-lab" class="nav-item">
+                Regression Lab
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span>STALETRACE v1.0.0</span>
+            <p>Developer Debugging Platform</p>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <p class="eyebrow">DEBUGGING WORKSPACE</p>
+                <h1>Overview</h1>
+                <p class="subtitle">
+                    Detect, reproduce and resolve
+                    cache consistency failures.
+                </p>
+            </div>
+
+            <div class="server-status" role="status" aria-live="polite">
+                <span id="status-dot" class="status-dot"></span>
+                <span id="server-status">
+                    Connecting...
+                </span>
+            </div>
+
+        </header>
+
+        <section id="overview">
+
+            <div class="section-header">
+                <h2>Execution Overview</h2>
+
+                <button id="refresh-button" type="button">
+                    Refresh Data
+                </button>
+            </div>
+
+            <div class="metrics-grid">
+
+                <article class="metric-card">
+                    <p>Original Events</p>
+                    <h2 id="original-events">--</h2>
+                    <span>Recorded execution</span>
+                </article>
+
+                <article class="metric-card">
+                    <p>Minimized Events</p>
+                    <h2 id="minimized-events">--</h2>
+                    <span>Reduced execution</span>
+                </article>
+
+                <article class="metric-card">
+                    <p>Trace Reduction</p>
+                    <h2 id="trace-reduction" class="success-text">--</h2>
+                    <span>Unnecessary events removed</span>
+                </article>
+
+                <article class="metric-card">
+                    <p>Available Traces</p>
+                    <h2 id="total-traces">--</h2>
+                    <span>Stored execution traces</span>
+                </article>
+
+            </div>
+
+            <article class="panel">
+
+                <h2>About STALETRACE</h2>
+
+                <p>
+                    A developer tool for detecting,
+                    reproducing and minimizing cache
+                    consistency failures, and automatically
+                    generating executable regression tests.
+                </p>
+
+                <div class="workflow">
+                    <span>Detect</span>
+                    <span>→</span>
+                    <span>Replay</span>
+                    <span>→</span>
+                    <span>Minimize</span>
+                    <span>→</span>
+                    <span>Generate</span>
+                    <span>→</span>
+                    <span>Verify</span>
+                </div>
+
+            </article>
+
+            <p id="dashboard-message" role="status" aria-live="polite">
+                Loading execution data...
+            </p>
+
+        </section>
+
+        <!-- Execution Timeline -->
+        <section id="execution-timeline" class="dashboard-section">
+
+            <div class="section-header">
+                <h2>Execution Timeline</h2>
+
+                <div class="section-controls">
+
+                    <select id="trace-selector" aria-label="Select execution trace">
+
+                        <option value="original">
+                            Original Trace
+                        </option>
+
+                        <option value="minimized">
+                            Minimized Trace
+                        </option>
+
+                    </select>
+
+                    <button id="replay-button" type="button" disabled>
+                        Replay Failure
+                    </button>
+
+                </div>
+            </div>
+
+            <article class="panel">
+
+                <p class="panel-description">
+                    Inspect recorded execution events and
+                    identify the sequence responsible for
+                    the consistency failure.
+                </p>
+
+                <p id="timeline-status" role="status" aria-live="polite">
+                    Loading execution trace...
+                </p>
+
+                <div id="timeline-events" class="timeline-events">
+                </div>
+
+            </article>
+
+        </section>
+
+
+        <!-- Bug Report -->
+        <section id="bug-report" class="dashboard-section">
+
+            <div class="section-header">
+                <h2>Consistency Bug Report</h2>
+            </div>
+
+            <article class="panel">
+
+                <p id="bug-status" role="status" aria-live="polite">
+                    Replay an execution trace to detect
+                    consistency violations.
+                </p>
+
+                <div id="bug-details" hidden>
+
+                    <div class="bug-heading">
+
+                        <div>
+                            <h2 id="bug-product">--</h2>
+
+                            <p id="bug-message">--</p>
+                        </div>
+
+                        <span id="bug-type" class="bug-badge">
+                            --
+                        </span>
+
+                    </div>
+
+                    <div class="comparison-grid">
+
+                        <div class="comparison-card observed">
+                            <p>Observed Response</p>
+
+                            <h2 id="observed-price">--</h2>
+
+                            <span id="observed-version">--</span>
+                        </div>
+
+                        <div class="comparison-card expected">
+                            <p>Expected Response</p>
+
+                            <h2 id="expected-price">--</h2>
+
+                            <span id="expected-version">--</span>
+                        </div>
+
+                    </div>
+
+                    <div class="comparison-grid">
+
+                        <div class="comparison-card">
+                            <p>Price Discrepancy</p>
+
+                            <h2 id="price-difference">--</h2>
+                        </div>
+
+                        <div class="comparison-card">
+                            <p>Version Lag</p>
+
+                            <h2 id="version-lag">--</h2>
+                        </div>
+
+                    </div>
+
+                    <div class="consistency-rule">
+
+                        <h3>Consistency Requirement</h3>
+
+                        <p id="consistency-rule">--</p>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+        </section>
+
+        <!-- Trace Minimization -->
+        <section id="trace-minimization" class="dashboard-section">
+            <div class="section-header">
+                <h2>Trace Minimization</h2>
+                <button id="minimize-button" type="button" disabled>Run Delta Debugging</button>
+            </div>
+            <article class="panel">
+                <p class="panel-description">Reduce the original execution sequence while preserving the same consistency failure.</p>
+                <p id="minimize-status" role="status" aria-live="polite">Compare the saved traces or run delta debugging to verify the reduction.</p>
+                <div id="minimization-report" hidden>
+                    <div class="minimization-metrics">
+                        <div class="comparison-card"><p>Removed Events</p><h2 id="removed-count">--</h2></div>
+                        <div class="comparison-card"><p>Reduction</p><h2 id="minimize-reduction" class="success-text">--</h2></div>
+                        <div class="comparison-card"><p>Attempts</p><h2 id="minimize-attempts">--</h2></div>
+                        <div class="comparison-card"><p>Execution Time</p><h2 id="minimize-time">--</h2></div>
+                    </div>
+                    <div class="outcome-summary">
+                        <p>Failure preserved: <strong id="failure-preserved">--</strong></p>
+                        <p>One-minimal: <strong id="one-minimal">--</strong></p>
+                        <p>Final outcome: <strong id="minimize-outcome">--</strong></p>
+                    </div>
+                    <p class="panel-description">FAIL means the original bug is still reproducible. One-minimal means no single remaining event can be removed while retaining that failure.</p>
+                </div>
+                <p id="comparison-status" role="status" aria-live="polite">Loading trace comparison...</p>
+                <div class="trace-legend"><span><i class="legend-dot retained-dot"></i>Retained event</span><span><i class="legend-dot removed-dot"></i>Removed event</span></div>
+                <div class="comparison-grid trace-comparison">
+                    <div class="comparison-card">
+                        <h3>Original Trace <span id="comparison-original-count">--</span></h3>
+                        <ol id="comparison-original" class="comparison-events"></ol>
+                    </div>
+                    <div class="comparison-card">
+                        <h3>Minimized Trace <span id="comparison-minimized-count">--</span></h3>
+                        <ol id="comparison-minimized" class="comparison-events"></ol>
+                    </div>
+                </div>
+            </article>
+        </section>
+        <!-- Regression Lab -->
+        <section id="regression-lab" class="dashboard-section">
+        
+            <div class="section-header">
+                <h2>Regression Lab</h2>
+        
+                <button id="generate-button" type="button" disabled>
+                    Generate Regression Test
+                </button>
+            </div>
+        
+            <article class="panel">
+        
+                <p class="panel-description">
+                    Generate a Pytest regression test from the saved
+                    minimized trace. Run the same test against both
+                    service implementations to verify the correction.
+                </p>
+        
+                <p id="lab-status" role="status" aria-live="polite">
+                    Generate a test to begin.
+                </p>
+        
+                <!-- Generated Python Source -->
+                <div id="source-panel" hidden>
+        
+                    <div class="section-header source-header">
+        
+                        <div>
+                            <h3 id="source-filename">
+                                Generated Python
+                            </h3>
+        
+                            <p id="source-meta">--</p>
+                        </div>
+        
+                        <div class="section-controls">
+        
+                            <button id="copy-test" class="secondary-button" type="button" disabled>
+                                Copy Code
+                            </button>
+        
+                            <button id="download-test" class="secondary-button" type="button" disabled>
+                                Download .py
+                            </button>
+        
+                        </div>
+        
+                    </div>
+        
+                    <pre class="source-view" tabindex="0"
+                        aria-label="Generated Python source"><code id="generated-source"></code></pre>
+        
+                    <p id="export-status" role="status" aria-live="polite"></p>
+        
+                </div>
+        
+                <!-- Regression Execution -->
+                <div class="section-header regression-heading">
+        
+                    <h3>Regression Verification</h3>
+        
+                    <button id="run-both" type="button" disabled>
+                        Run Both
+                    </button>
+        
+                </div>
+        
+                <div class="comparison-grid regression-grid">
+        
+                    <!-- Buggy Service -->
+                    <div class="comparison-card regression-result" id="buggy-result">
+        
+                        <div class="section-header">
+        
+                            <h3>Buggy Service</h3>
+        
+                            <button id="run-buggy" class="secondary-button" type="button" disabled>
+                                Run Buggy
+                            </button>
+        
+                        </div>
+        
+                        <p>Expected outcome: FAILED (stale read)</p>
+        
+                        <h2 id="buggy-outcome">Not run</h2>
+        
+                        <p id="buggy-meta">--</p>
+        
+                        <p id="buggy-message"></p>
+        
+                        <details>
+        
+                            <summary>Pytest Execution Log</summary>
+        
+                            <pre id="buggy-output" class="execution-log">No execution yet.</pre>
+        
+                        </details>
+        
+                    </div>
+        
+                    <!-- Corrected Service -->
+                    <div class="comparison-card regression-result" id="fixed-result">
+        
+                        <div class="section-header">
+        
+                            <h3>Corrected Service</h3>
+        
+                            <button id="run-fixed" class="secondary-button" type="button" disabled>
+                                Run Fixed
+                            </button>
+        
+                        </div>
+        
+                        <p>Expected outcome: PASSED (fresh data)</p>
+        
+                        <h2 id="fixed-outcome">Not run</h2>
+        
+                        <p id="fixed-meta">--</p>
+        
+                        <p id="fixed-message"></p>
+        
+                        <details>
+        
+                            <summary>Pytest Execution Log</summary>
+        
+                            <pre id="fixed-output" class="execution-log">No execution yet.</pre>
+        
+                        </details>
+        
+                    </div>
+        
+                </div>
+        
+                <!-- SHA-256 Verification -->
+                <div class="consistency-rule">
+        
+                    <h3>Test Integrity and Verification</h3>
+        
+                    <p id="hash-status" role="status" aria-live="polite">
+                        Run both services to compare SHA-256 hashes.
+                    </p>
+        
+                    <div class="hash-lines">
+        
+                        <p>
+                            Buggy:
+                            <code id="buggy-hash">--</code>
+                        </p>
+        
+                        <p>
+                            Fixed:
+                            <code id="fixed-hash">--</code>
+                        </p>
+        
+                    </div>
+        
+                </div>
+        
+            </article>
+        
+        </section>
+
+    </main>
+
+</body>
+
+</html>

@@ -16,7 +16,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 def create_app(trace_dir=None, generated_dir=None):
     
 
-    app = Flask(__name__)
+    app = Flask(
+        __name__,
+        static_folder=str(BASE_DIR / "frontend"),
+        static_url_path="/static"
+    )
+
+    @app.get("/")
+    def dashboard():
+        return app.send_static_file("index.html")
 
     trace_dir = Path(
         trace_dir or BASE_DIR / "datasets" / "traces"
