@@ -3,7 +3,7 @@ from threading import Lock
 from backend.regression_runner import RegressionRunner
 from flask import Flask, jsonify, abort
 from werkzeug.exceptions import HTTPException
-
+from backend.live_api import create_live_blueprint
 from backend.trace_store import TraceStore
 from backend.replay_engine import ReplayEngine
 from backend.minimizer import TraceMinimizer
@@ -278,6 +278,7 @@ def create_app(trace_dir=None, generated_dir=None):
             "status": "error",
             "message": "Internal server error"
         }), 500
+    app.register_blueprint(create_live_blueprint())
 
     return app
 
