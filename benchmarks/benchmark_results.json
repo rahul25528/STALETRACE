@@ -1,0 +1,74 @@
+{
+    "project": "STALETRACE",
+    "python_version": "3.14.3",
+    "operating_system": "Windows-11-10.0.26300-SP0",
+    "cache": {
+        "cache_capacity": 128,
+        "requests_per_run": 10000,
+        "total_requests": 100000,
+        "hits": 90000,
+        "misses": 10000,
+        "evictions": 9360,
+        "hit_rate_percent": 90.0,
+        "mean_requests_per_second": 152928.85,
+        "mean_ms_per_request": 0.007447,
+        "timing": {
+            "runs": 10,
+            "min_ms": 41.0398,
+            "max_ms": 113.015,
+            "mean_ms": 74.47318,
+            "median_ms": 78.52565,
+            "p95_ms": 113.015
+        }
+    },
+    "original_replay": {
+        "trace_name": "original",
+        "event_count": 14,
+        "total_runs": 100,
+        "successful_reproductions": 100,
+        "identical_results": 100,
+        "reproduction_rate_percent": 100.0,
+        "determinism_rate_percent": 100.0,
+        "timing": {
+            "runs": 100,
+            "min_ms": 0.2049,
+            "max_ms": 0.6214,
+            "mean_ms": 0.263218,
+            "median_ms": 0.24315,
+            "p95_ms": 0.3559
+        }
+    },
+    "minimized_replay": {
+        "trace_name": "minimized",
+        "event_count": 8,
+        "total_runs": 100,
+        "successful_reproductions": 100,
+        "identical_results": 100,
+        "reproduction_rate_percent": 100.0,
+        "determinism_rate_percent": 100.0,
+        "timing": {
+            "runs": 100,
+            "min_ms": 0.1637,
+            "max_ms": 20.717,
+            "mean_ms": 0.431582,
+            "median_ms": 0.18575,
+            "p95_ms": 0.371
+        }
+    },
+    "delta_debugging": {
+        "total_runs": 20,
+        "failure_preserved_runs": 20,
+        "one_minimal_runs": 20,
+        "failure_preservation_percent": 100.0,
+        "mean_reduction_percent": 42.86,
+        "mean_attempts": 49,
+        "timing": {
+            "runs": 20,
+            "min_ms": 31.1757,
+            "max_ms": 71.5248,
+            "mean_ms": 50.40694,
+            "median_ms": 48.8116,
+            "p95_ms": 68.5419
+        }
+    }
+}

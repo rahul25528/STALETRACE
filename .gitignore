@@ -26,3 +26,6 @@ htmlcov/
 Thumbs.db
 
 /datasets/traces/minimized_stale_read_report.json
+
+# Local offline Docker build files
+wheelhouse/

@@ -905,7 +905,6 @@ The regular automated test suite verifies both expected regression failure and s
 
 The current MVP supports a controlled cache consistency failure scenario and is intended for trusted local development.
 
-
 ## Interactive Debugging Dashboard
 
 STALETRACE provides a developer-facing web interface built using HTML, CSS and vanilla JavaScript, integrated with Flask REST APIs.
@@ -974,3 +973,116 @@ python -m pytest tests -q
 ```
 
 The current MVP demonstrates cache consistency debugging through a controlled concurrent execution scenario, deterministic replay and automated regression verification.
+
+## Performance Benchmarks
+
+STALETRACE includes a reproducible benchmark suite for cache operations, deterministic replay and failure-preserving trace minimization.
+
+| Metric                              |         Measured result |
+| ----------------------------------- | ----------------------: |
+| Synthetic cache requests            |                 100,000 |
+| Cache hit rate                      |                     90% |
+| Mean cache throughput across runs   | 152,928.85 requests/sec |
+| Deterministic failure reproductions |                 200/200 |
+| Original execution events           |                      14 |
+| Minimized execution events          |                       8 |
+| Trace reduction                     |                  42.86% |
+| Median replay speedup               |                   1.31x |
+| Median replay latency reduction     |                  23.61% |
+| Failure-preserving minimizations    |                   20/20 |
+| One-minimality verification         |                   20/20 |
+| Mean minimization latency           |               50.407 ms |
+| Automated tests                     |                 115/115 |
+
+These measurements represent a controlled synthetic workload on one machine. The minimized trace improved median replay latency, but mean and P95 latency increased in the measured run.
+
+Run the benchmarks:
+
+`python -m benchmarks.run_benchmarks`
+
+See [Benchmark Report](docs/benchmark-results.md) for the complete analysis.
+
+## Run with Docker Compose
+
+### Prerequisites
+
+- Docker Desktop or Docker Engine.
+- Docker Compose.
+- A configured `.env` file containing the required database settings.
+
+### Build and Start
+
+`docker compose up --build -d`
+
+Open http://127.0.0.1:5051.
+
+For an existing locally built application image, use:
+
+`docker compose up -d --no-build --pull never`
+
+Check service status:
+
+`docker compose ps`
+
+Run the complete automated test suite:
+
+`docker compose exec app python -m pytest tests -q`
+
+Stop the services:
+
+`docker compose stop`
+
+The MySQL database uses a persistent named volume.
+
+### Docker Build Troubleshooting
+
+If dependency downloads fail because of PyPI connectivity issues, download compatible Linux wheels into a local `wheelhouse` directory and build using the offline Dockerfile.
+
+`docker build --network=none -f Dockerfile.offline -t staletrace:1.0.0 .`
+
+The offline build and subsequent Docker Compose integration were verified successfully.
+
+## Cross-Platform Testing
+
+| Environment                         | Result           |
+| ----------------------------------- | ---------------- |
+| Windows                             | 115/115 passed   |
+| Linux Docker container              | 115/115 passed   |
+| Docker Compose with MySQL           | Verified         |
+| Buggy regression implementation     | Expected failure |
+| Corrected regression implementation | Passed           |
+
+## Project Documentation
+
+- [System Architecture](docs/architecture.md)
+- [Performance Benchmarks](docs/benchmark-results.md)
+- [Day 6 — Interactive Dashboard](docs/day-06.md)
+- [Day 7 — Containerization and Integration](docs/day-07.md)
+
+## Project Status
+
+STALETRACE v1.0.0 implements a complete local MVP for detecting, reproducing, minimizing and automatically generating regression tests for the supported cache consistency failure scenario.
+
+The application is intended for trusted local development and software engineering demonstrations, not public production deployment.
+
+## Application Screenshots
+
+### Dashboard Overview
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+### Execution Timeline
+
+![Execution Timeline](docs/screenshots/execution-timeline.png)
+
+### Consistency Bug Detection
+
+![Bug Report](docs/screenshots/bug-report.png)
+
+### Delta Debugging and Trace Minimization
+
+![Trace Minimization](docs/screenshots/trace-minimization.png)
+
+### Automated Regression Lab
+
+![Regression Lab](docs/screenshots/regression-lab.png)

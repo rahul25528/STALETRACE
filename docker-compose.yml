@@ -1,4 +1,9 @@
 services:
+
+  # ==========================================
+  # MYSQL DATABASE
+  # ==========================================
+
   mysql:
     image: mysql:8.4
     container_name: staletrace_mysql
@@ -20,6 +25,52 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
+
+
+  # ==========================================
+  # STALETRACE APPLICATION
+  # ==========================================
+
+  app:
+    image: staletrace:1.0.0
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: staletrace_app
+    restart: unless-stopped
+
+    environment:
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      MYSQL_DATABASE: "${MYSQL_DATABASE:?MYSQL_DATABASE is required}"
+      MYSQL_USER: "${MYSQL_USER:?MYSQL_USER is required}"
+      MYSQL_PASSWORD: "${MYSQL_PASSWORD:?MYSQL_PASSWORD is required}"
+
+    ports:
+      - "127.0.0.1:5051:5050"
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5050/api/health', timeout=5).close()"
+
+      interval: 10s
+      timeout: 8s
+      retries: 5
+      start_period: 15s
+
+
+# ==========================================
+# PERSISTENT DATABASE STORAGE
+# ==========================================
 
 volumes:
   staletrace_mysql_data:
